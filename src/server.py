@@ -15,7 +15,8 @@ from api.default.default import default_router
 from core.exceptions import CustomException
 from core.config import get_config
 from monitor import MonitorTask
-
+from contextlib import asynccontextmanager
+import asyncio
 
 def init_routers(fastapi: FastAPI) -> None:
     """
@@ -46,10 +47,14 @@ def init_listeners(fastapi: FastAPI) -> None:
         )
 
     # Start monitoring thread
-    @fastapi.on_event("startup")
-    def on_start_up():
-        thread = threading.Thread(target=fastapi.state.monitortask.monitor, daemon=True)
-        thread.start()
+    @asynccontextmanager
+    async def on_start_up(fastapi: FastAPI):
+        task = asyncio.create_task(fastapi.state.monitor_task.monitor())
+        try:
+            yield
+        finally:
+            print("Shutting down monitor task...")
+            task.cancel()
 
 
 def make_middleware() -> List[Middleware]:
