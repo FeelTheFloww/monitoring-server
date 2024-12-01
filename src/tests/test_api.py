@@ -16,6 +16,9 @@ class MonitorTaskFake(MonitorTask):
     cpu_percent: list[float] = ["10", "12"]
     num_cores: int = 3
 
+    def __init__(self):
+        pass
+
     def monitor(self):
         pass
 
