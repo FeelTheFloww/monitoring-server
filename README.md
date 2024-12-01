@@ -2,13 +2,23 @@
 
 ## Requirements
 
-- Python 3.X
+- Python > 3.12
 - virtualenv [intall](https://virtualenv.pypa.io/en/latest/installation.html)
 
-## Run project
-
+## Install project
 ```sh
-make environment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.dev.txt
+```
+
+## Before launching any command you must be in your venv
+```sh
+source .venv/bin/activate
+```
+
+## Launch the project
+```sh
 make help
 make run
 #or
