@@ -12,7 +12,7 @@ environment: ## Configure venv & dev requirements
 	(\
 		echo "> Creating venv"; \
 		python3 -m venv .venv; \
-		source .venv/bin/activate; \
+		. .venv/bin/activate; \
 		echo "> Installing requirements"; \
 		pip install -r requirements.dev.txt; \
 	)
