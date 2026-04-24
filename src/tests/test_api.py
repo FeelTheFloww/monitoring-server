@@ -1,5 +1,6 @@
 """This module defines an exemple of test"""
 import threading
+import pytest
 from fastapi.testclient import TestClient
 from server import app
 from monitor import MonitorTask
