@@ -29,7 +29,7 @@ async def get_cpu(request: Request) -> List[GetCpuResponseSchema]:
     Returns:
         List[GetCpuResponseSchema]: A list of CPU data as per the response model.
     """
-    return await CpuService().get_cpu(request.app.state.monitortask)
+    return await CpuService().get_cpu(request.app.state.cpumonitortask)
 
 
 @cpu_router.get(
@@ -48,4 +48,5 @@ async def get_core_number(request: Request) -> GetCpuCoreResponseSchema:
     Returns:
         int: number of cpu core.
     """
-    return GetCpuCoreResponseSchema(number=request.app.state.monitortask.num_cores)
+    return GetCpuCoreResponseSchema(number=request.app.state.cpumonitortask.num_cores)
+

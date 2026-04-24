@@ -1,5 +1,7 @@
-from .monitor import MonitorTask
+from .cpumonitor import CpuMonitorTask
+from .rammonitor import RamMonitorTask
 
 __all__ = [
-    "MonitorTask",
+    "CpuMonitorTask",
+    "RamMonitorTask",
 ]
