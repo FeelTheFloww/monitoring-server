@@ -88,3 +88,43 @@ def test_get_ram_giga(fake_client):
     # we can test types but not values because they will change at each test.
     assert response.status_code == 200
     assert isinstance(response.json()["number"], int)
+
+
+
+def test_get_disk_usage(fake_client):
+    response = fake_client.get("/metrics/v1/disk/usage")
+
+    assert response.status_code == 200
+
+    data = response.json()
+    assert "total" in data
+    assert "used" in data
+    assert "free" in data
+    assert "percent" in data
+
+    assert isinstance(data["total"], float)
+    assert isinstance(data["used"], float)
+    assert isinstance(data["free"], float)
+    assert isinstance(data["percent"], float)
+    assert data["unit"] == "GB"
+
+
+def test_get_network_traffic(fake_client):
+    response = fake_client.get("/metrics/v1/network/traffic")
+
+    assert response.status_code == 200
+
+    data = response.json()
+    assert "bytes_sent" in data
+    assert "bytes_recv" in data
+    assert "packets_sent" in data
+    assert "packets_recv" in data
+    assert "bytes_unit" in data
+    assert "packets_unit" in data
+
+    assert isinstance(data["bytes_sent"], int)
+    assert isinstance(data["bytes_recv"], int)
+    assert isinstance(data["packets_sent"], int)
+    assert isinstance(data["packets_recv"], int)
+    assert data["bytes_unit"] == "bytes"
+    assert data["packets_unit"] == "packets"
