@@ -3,7 +3,7 @@ This module defines a controller class for fetching CPU values from a monitoring
 """
 from typing import List
 from domain.models import Cpu
-from monitor import MonitorTask
+from monitor import CpuMonitorTask
 
 
 # Controller class to fetch cpu values from monitoring task
@@ -15,7 +15,7 @@ class CpuService:
     def __init__(self):
         ...
 
-    async def get_cpu(self, monitor_task: MonitorTask) -> List[Cpu]:
+    async def get_cpu(self, monitor_task: CpuMonitorTask) -> List[Cpu]:
         """
         Get CPU values from the provided monitoring task and return them as a list of Cpu objects.
 

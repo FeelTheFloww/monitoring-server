@@ -14,7 +14,8 @@ from api import router
 from api.default.default import default_router
 from core.exceptions import CustomException
 from core.config import get_config
-from monitor import MonitorTask
+from monitor import CpuMonitorTask
+from monitor import RamMonitorTask
 from contextlib import asynccontextmanager
 import asyncio
 
@@ -52,10 +53,13 @@ async def on_start_up(fastapi: FastAPI):
     """
     Start the monitoring task when the FastAPI application starts up.
     """
-    fastapi.state.monitortask = MonitorTask()
+    fastapi.state.cpumonitortask = CpuMonitorTask()
+    fastapi.state.rammonitortask = RamMonitorTask()
     print("Starting monitor task...")
-    thread = threading.Thread(target=fastapi.state.monitortask.monitor, daemon=True)
-    thread.start()
+    cpu_thread = threading.Thread(target=fastapi.state.cpumonitortask.monitor, daemon=True)
+    cpu_thread.start()
+    ram_thread = threading.Thread(target=fastapi.state.rammonitortask.monitor, daemon=True)
+    ram_thread.start()
     yield
 
 def make_middleware() -> List[Middleware]:
