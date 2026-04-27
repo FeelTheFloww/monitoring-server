@@ -1,5 +1,9 @@
 # agent-py
 
+# Coverage  
+[![coverage report](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/main/coverage.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/main)
+
+
 ## Requirements
 
 - Python > 3.12
