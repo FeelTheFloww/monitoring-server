@@ -10,6 +10,7 @@ from domain.schemas import (
     GetCpuCoreResponseSchema,
     GetCpuResponseSchema,
     GetCpuSpecsResponseSchema,
+    GetHistoricalMetricsResponseSchema,
 )
 from domain.services import CpuService, SpecsService
 
@@ -70,3 +71,29 @@ async def get_cpu_specs(request: Request) -> GetCpuSpecsResponseSchema:
         GetCpuSpecsResponseSchema: CPU specifications.
     """
     return SpecsService().get_cpu_specs()
+
+
+@cpu_router.get(
+    "/history",
+    response_model=GetHistoricalMetricsResponseSchema,
+    responses={"400": {"model": ExceptionResponseSchema}},
+)
+async def get_cpu_history(
+    request: Request, limit: int = 100, minutes: int = 60
+) -> GetHistoricalMetricsResponseSchema:
+    """
+    Route to get CPU usage history.
+
+    Args:
+        request (Request): The incoming request.
+        limit: Maximum number of data points to return (default: 100)
+        minutes: Historical data from last N minutes (default: 60)
+
+    Returns:
+        GetHistoricalMetricsResponseSchema: Historical CPU usage data.
+    """
+    service = request.app.state.historical_metrics_service
+    data = service.get_cpu_history(limit=limit, minutes=minutes)
+    return GetHistoricalMetricsResponseSchema(
+        metric_type="cpu", data=data, count=len(data)
+    )

@@ -17,6 +17,7 @@ from api import router
 from api.default.default import default_router
 from core.config import get_config
 from core.exceptions import CustomExceptionError as CustomException
+from domain.services import HistoricalMetricsService
 from monitor import CpuMonitorTask, RamMonitorTask
 
 
@@ -56,6 +57,7 @@ async def on_start_up(fastapi: FastAPI):
     """
     fastapi.state.cpumonitortask = CpuMonitorTask()
     fastapi.state.rammonitortask = RamMonitorTask()
+    fastapi.state.historical_metrics_service = HistoricalMetricsService()
     print("Starting monitor task...")
     cpu_thread = threading.Thread(target=fastapi.state.cpumonitortask.monitor, daemon=True)
     cpu_thread.start()
