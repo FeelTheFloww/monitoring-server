@@ -2,7 +2,7 @@ image: python:3.13
 
 before_script:
   - echo 'Installing dependencies...'
-  - pip install -r backend/requirements.txt
+  - pip install -r requirements.txt
 
 lint:
   script:
