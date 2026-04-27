@@ -1,0 +1,48 @@
+[project]
+name = "Monitoring-Server"
+version = "0.1.0"
+description = "A Server Monitor tool with web interface"
+requires-python = ">=3.13"
+
+[tool.ruff]
+# Longueur maximale des lignes
+line-length = 150
+
+# Version cible de Python
+target-version = "py313"
+
+[tool.ruff.lint]
+# Sélection des règles à activer
+# E: pycodestyle errors
+# F: pyflakes
+# I: isort (tri des imports)
+# N: pep8-naming
+# W: pycodestyle warnings
+select = ["E", "F", "I", "N", "W"]
+
+# Règles à ignorer si nécessaire
+ignore = []
+
+# Autoriser les corrections automatiques
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.format]
+# Utiliser des guillemets doubles
+quote-style = "double"
+
+# Indentation avec 4 espaces
+indent-style = "space"
+
+[tool.pytest.ini_options]
+pythonpath = "."
+testpaths = ["backend"]
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["*/test_*.py"]
+
+[tool.coverage.report]
+fail_under = 50
+show_missing = true
+skip_empty = true
