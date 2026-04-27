@@ -3,6 +3,7 @@ image: python:3.13
 before_script:
   - echo 'Installing dependencies...'
   - pip install -r requirements.txt
+  - pip install pytest pytest-cov ruff
 
 lint:
   script:
@@ -14,7 +15,6 @@ test_and_coverage:
     - echo 'Running tests...'
     - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - pytest tests/test_api.py -v
-    
     - coverage run -m pytest tests/test_api.py
     - coverage report --fail-under=50
 
