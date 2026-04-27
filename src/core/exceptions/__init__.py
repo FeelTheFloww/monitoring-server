@@ -1,19 +1,19 @@
 from .base import (
-    BadRequestException,
-    CustomException,
-    DuplicateValueException,
-    ForbiddenException,
-    NotFoundException,
-    UnauthorizedException,
-    UnprocessableEntity,
+    BadRequestExceptionError,
+    CustomExceptionError,
+    DuplicateValueExceptionError,
+    ForbiddenExceptionError,
+    NotFoundExceptionError,
+    UnauthorizedExceptionError,
+    UnprocessableEntityError,
 )
 
 __all__ = [
-    "CustomException",
-    "BadRequestException",
-    "NotFoundException",
-    "ForbiddenException",
-    "UnprocessableEntity",
-    "DuplicateValueException",
-    "UnauthorizedException",
+    "CustomExceptionError",
+    "BadRequestExceptionError",
+    "NotFoundExceptionError",
+    "ForbiddenExceptionError",
+    "UnprocessableEntityError",
+    "DuplicateValueExceptionError",
+    "UnauthorizedExceptionError",
 ]

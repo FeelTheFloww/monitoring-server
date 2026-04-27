@@ -73,14 +73,14 @@ def test_get_cpu_core(fake_client):
     assert isinstance(response.json()["number"], int)
 
 def test_ram_usage(fake_client):
-    # backup of the existing monitortask to restore it after the test
     save_app = app.state.rammonitortask
-    # use fake monitor to have deterministic values
     app.state.rammonitortask = RamMonitorTaskFake()
+
     response = fake_client.get("/metrics/v1/ram/usage")
+
     assert response.status_code == 200
-    assert response.json() == [{"id": 0, "usage": "10"}, {"id": 1, "usage": "12"}, {"id": 2, "usage": "50"}]
-    # restore monitortask for next test
+    assert response.json() == {"usage": '45.5%'}
+
     app.state.rammonitortask = save_app
 
 def test_get_ram_giga(fake_client):
