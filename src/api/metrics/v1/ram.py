@@ -1,7 +1,6 @@
 """
 This module defines API routes for handling RAM-related data.
 """
-from typing import List
 from fastapi import APIRouter, Request
 from domain.schemas import (
     ExceptionResponseSchema,
@@ -15,17 +14,17 @@ ram_router = APIRouter()
 
 @ram_router.get(
     "/usage",
-    response_model=List[GetRamResponseSchema],
+    response_model=GetRamResponseSchema,
     # response_model_exclude={"id"},
     responses={"400": {"model": ExceptionResponseSchema}},
 )
-async def get_ram(request: Request) -> List[GetRamResponseSchema]:
+async def get_ram(request: Request) -> GetRamResponseSchema:
     """
-    Route to get a list of RAM data.
+    Route to get RAM data.
     Args:
         request (Request): The incoming request.
     Returns:
-        List[GetRamResponseSchema]: A list of RAM data as per the response model.
+        GetRamResponseSchema: RAM data as per the response model.
     """
     return await RamService().get_ram(request.app.state.rammonitortask)
 
@@ -46,4 +45,4 @@ async def get_giga(request: Request) -> GetRamGigaResponseSchema:
     Returns:
         int: number of ram gigabytes.
     """
-    return GetRamGigaResponseSchema(number=request.app.state.rammonitortask.num_giga)
+    return GetRamGigaResponseSchema(number=request.app.state.rammonitortask.total_giga)

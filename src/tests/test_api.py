@@ -33,8 +33,8 @@ class RamMonitorTaskFake(RamMonitorTask):
     and make deterministic test (deterministic = repeatable and known values)
     """
     interval: int = 0
-    ram_percent: list[float] = ["10", "12", "50"]
-    num_giga: int = 3
+    ram_percent: float = 45.5
+    total_giga: int = 16
 
     def __init__(self):
         pass
