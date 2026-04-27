@@ -18,7 +18,7 @@ test_and_coverage:
     - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make test
     - make coverage
-  coverage: '/TOTAL. *\s+(\d+)%/'
+  coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
 
 
