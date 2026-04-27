@@ -9,10 +9,15 @@ class MonitorTask:
     interval: int
     cpu_percent: list[float]
     num_cores: int
+    disk_usage: Disk
+    nickname: str
 
-    def __init__(self) -> None:
+    def __init__(self, nickname: str = "") -> None:
         """
         Initialize the MonitorTask class.
+
+        Args:
+            nickname (str): Optional nickname for the machine.
 
         Add initialization tasks here like checks
         The monitoring interval is 3 seconds.
@@ -21,6 +26,7 @@ class MonitorTask:
         self.num_cores = psutil.cpu_count(logical=False)
         self.cpu_percent = [0] * self.num_cores
         self.disk_usage = None
+        self.nickname = nickname
 
     def monitor(self):
         """Continuously monitor and store the result in an attribute."""
