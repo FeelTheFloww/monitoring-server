@@ -17,7 +17,27 @@ class SpecsService:
         return CpuSpecs(processor_name=processor_name, cores=cores, frequency=frequency)
 
     def get_ram_frequency(self) -> float:
-        """Get RAM frequency in MHz from Windows."""
+        """Get RAM frequency in MHz from Linux or Windows."""
+        # Try Linux method with dmidecode (most common on servers)
+        try:
+            result = subprocess.run(
+                ["dmidecode", "-t", "memory"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if result.returncode == 0:
+                for line in result.stdout.split("\n"):
+                    if "Speed:" in line:
+                        # Extract number from "Speed: 3200 MT/s"
+                        parts = line.split()
+                        for part in parts:
+                            if part.isdigit():
+                                return float(part)
+        except Exception:
+            pass
+
+        # Try Windows method with wmic as fallback
         try:
             result = subprocess.run(
                 ["wmic", "MemoryChip", "get", "Speed"],
@@ -25,14 +45,16 @@ class SpecsService:
                 text=True,
                 timeout=5,
             )
-            lines = result.stdout.strip().split("\n")
-            for line in lines[1:]:
-                line = line.strip()
-                if line.isdigit():
-                    return float(line)
-            return 0.0
+            if result.returncode == 0:
+                lines = result.stdout.strip().split("\n")
+                for line in lines[1:]:
+                    line = line.strip()
+                    if line.isdigit():
+                        return float(line)
         except Exception:
-            return 0.0
+            pass
+
+        return 0.0
 
     def get_ram_specs(self) -> RamSpecs:
         """Get RAM specifications."""
