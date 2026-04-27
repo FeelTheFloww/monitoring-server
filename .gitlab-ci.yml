@@ -12,11 +12,16 @@ lint:
     - echo 'Running linter...'
     - ruff check .
 
-test_and_coverage:
+test:
   script:
     - echo 'Running tests via the Makefile...'
     - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make test
+
+coverage:
+  script:
+    - echo 'Running coverage via the Makefile...'
+    - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
