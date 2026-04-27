@@ -23,6 +23,7 @@ class Config:
     debug: bool = False
     app_host: str = "0.0.0.0"
     app_port: int = 8000
+    nickname: str = ""
 
 
 @dataclass
@@ -52,11 +53,12 @@ def get_config() -> Config:
     version = os.getenv("AGENT_VERSION", "1.0.0")
     description = os.getenv("AGENT_DESCRIPTION", "api for python agent")
     debug = bool(os.getenv("AGENT_DEBUG", "False"))
+    nickname = os.getenv("AGENT_NICKNAME", "")
     match env:
         case "local":
-            cfg = LocalConfig(version=version, description=description)
+            cfg = LocalConfig(version=version, description=description, nickname=nickname)
         case _:
             cfg = ProductionConfig(
-                version=version, description=description, debug=debug
+                version=version, description=description, debug=debug, nickname=nickname
             )
     return cfg
