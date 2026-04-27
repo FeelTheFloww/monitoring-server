@@ -1,5 +1,12 @@
 # agent-py
 
+# Coverage  
+
+![Coverage](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/main/coverage.svg)
+# Pipeline Status
+![Pipeline Status](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/main/pipeline.svg)
+
+
 ## Requirements
 
 - Python > 3.12
