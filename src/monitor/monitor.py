@@ -1,7 +1,10 @@
 """This module defines a `MonitorTask` class for monitoring metrics on a host."""
 import time
+
 import psutil
+
 from domain.models.disk import Disk
+
 
 class MonitorTask:
     """A class for monitoring metrics."""
@@ -42,7 +45,7 @@ class MonitorTask:
             )
             time.sleep(self.interval)
 
-    
+
 
     def __str__(self) -> str:
         return f"MonitorTask(interval = {self.interval})"

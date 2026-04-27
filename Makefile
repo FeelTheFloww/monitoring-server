@@ -5,6 +5,10 @@ SRC_DIR = src
 test: ## Launch pytest
 	pytest -s $(SRC_DIR)/tests/test*
 
+coverage:
+	coverage run -m pytest $(SRC_DIR)/tests/test*
+	coverage report --fail-under=50
+	
 install: ## Install runtime requirements
 	pip install -r requirements.txt
 

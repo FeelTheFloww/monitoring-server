@@ -2,7 +2,7 @@
 from http import HTTPStatus
 
 
-class CustomException(Exception):
+class CustomExceptionError(Exception):
     """Base custom exception class with default error code and message."""
 
     code = HTTPStatus.BAD_GATEWAY
@@ -20,7 +20,7 @@ class CustomException(Exception):
             self.message = message
 
 
-class BadRequestException(CustomException):
+class BadRequestExceptionError(CustomExceptionError):
     """Custom exception class for HTTP 400 Bad Request."""
 
     code = HTTPStatus.BAD_REQUEST
@@ -28,7 +28,7 @@ class BadRequestException(CustomException):
     message = HTTPStatus.BAD_REQUEST.description
 
 
-class NotFoundException(CustomException):
+class NotFoundExceptionError(CustomExceptionError):
     """Custom exception class for HTTP 404 Not Found."""
 
     code = HTTPStatus.NOT_FOUND
@@ -36,7 +36,7 @@ class NotFoundException(CustomException):
     message = HTTPStatus.NOT_FOUND.description
 
 
-class ForbiddenException(CustomException):
+class ForbiddenExceptionError(CustomExceptionError):
     """Custom exception class for HTTP 403 Forbidden."""
 
     code = HTTPStatus.FORBIDDEN
@@ -44,7 +44,7 @@ class ForbiddenException(CustomException):
     message = HTTPStatus.FORBIDDEN.description
 
 
-class UnauthorizedException(CustomException):
+class UnauthorizedExceptionError(CustomExceptionError):
     """Custom exception class for HTTP 401 Unauthorized."""
 
     code = HTTPStatus.UNAUTHORIZED
@@ -52,7 +52,7 @@ class UnauthorizedException(CustomException):
     message = HTTPStatus.UNAUTHORIZED.description
 
 
-class UnprocessableEntity(CustomException):
+class UnprocessableEntityError(CustomExceptionError):
     """Custom exception class for HTTP 422 Unprocessable Entity."""
 
     code = HTTPStatus.UNPROCESSABLE_ENTITY
@@ -60,7 +60,7 @@ class UnprocessableEntity(CustomException):
     message = HTTPStatus.UNPROCESSABLE_ENTITY.description
 
 
-class DuplicateValueException(CustomException):
+class DuplicateValueExceptionError(CustomExceptionError):
     """Custom exception class for duplicate value or HTTP 422 Unprocessable Entity."""
 
     code = HTTPStatus.UNPROCESSABLE_ENTITY

@@ -1,4 +1,6 @@
 from pydantic import BaseModel
+
+
 # RAM data model
 class Ram(BaseModel):
     """

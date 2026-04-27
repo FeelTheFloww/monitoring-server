@@ -2,11 +2,13 @@
 This module defines API routes for handling CPU-related data.
 """
 from typing import List
+
 from fastapi import APIRouter, Request
+
 from domain.schemas import (
     ExceptionResponseSchema,
-    GetCpuResponseSchema,
     GetCpuCoreResponseSchema,
+    GetCpuResponseSchema,
 )
 from domain.services import CpuService
 

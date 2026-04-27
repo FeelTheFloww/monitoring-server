@@ -2,5 +2,6 @@ fastapi
 uvicorn
 click
 pytest
+coverage
 httpx
 psutil

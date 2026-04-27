@@ -2,13 +2,14 @@
 This module defines API routes for handling System-related data.
 """
 from fastapi import APIRouter, Request
+
 from domain.schemas import (
     ExceptionResponseSchema,
-    GetSystemResponseSchema,
-    GetNicknameResponseSchema,
+    GetHealthResponseSchema,
     GetHostnameResponseSchema,
     GetIpResponseSchema,
-    GetHealthResponseSchema,
+    GetNicknameResponseSchema,
+    GetSystemResponseSchema,
 )
 from domain.services import SystemService
 

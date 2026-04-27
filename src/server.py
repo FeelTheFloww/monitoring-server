@@ -5,19 +5,20 @@ It initializes the FastAPI app, sets up routers, event listeners, and exception 
 creates a monitoring thread for fetching metrics.
 """
 import threading
+from contextlib import asynccontextmanager
 from typing import List
+
 from fastapi import FastAPI, Request
 from fastapi.middleware import Middleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
 from api import router
 from api.default.default import default_router
-from core.exceptions import CustomException
 from core.config import get_config
-from monitor import CpuMonitorTask
-from monitor import RamMonitorTask
-from contextlib import asynccontextmanager
-import asyncio
+from core.exceptions import CustomExceptionError as CustomException
+from monitor import CpuMonitorTask, RamMonitorTask
+
 
 def init_routers(fastapi: FastAPI) -> None:
     """

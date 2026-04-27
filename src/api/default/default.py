@@ -3,7 +3,7 @@ This module defines API default routes for a router.
 
 These routes handle health checks and basic information requests.
 """
-from fastapi import APIRouter, Response, Request
+from fastapi import APIRouter, Request, Response
 
 default_router = APIRouter()
 

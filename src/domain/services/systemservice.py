@@ -1,9 +1,10 @@
 """
 This module defines a service class for fetching System information.
 """
+import platform
 import socket
 import subprocess
-import platform
+
 from domain.models.system import System
 
 

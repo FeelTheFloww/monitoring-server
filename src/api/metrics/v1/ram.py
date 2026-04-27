@@ -2,10 +2,11 @@
 This module defines API routes for handling RAM-related data.
 """
 from fastapi import APIRouter, Request
+
 from domain.schemas import (
     ExceptionResponseSchema,
-    GetRamResponseSchema,
     GetRamGigaResponseSchema,
+    GetRamResponseSchema,
 )
 from domain.services import RamService
 

@@ -1,14 +1,16 @@
 from pydantic import BaseModel
-from .cpu import GetCpuResponseSchema, GetCpuCoreResponseSchema
+
+from .cpu import GetCpuCoreResponseSchema, GetCpuResponseSchema
 from .disk import GetDiskResponseSchema
-from .ram import GetRamResponseSchema, GetRamGigaResponseSchema
+from .ram import GetRamGigaResponseSchema, GetRamResponseSchema
 from .system import GetSystemResponseSchema
 from .systemproperty import (
-    GetNicknameResponseSchema,
+    GetHealthResponseSchema,
     GetHostnameResponseSchema,
     GetIpResponseSchema,
-    GetHealthResponseSchema,
+    GetNicknameResponseSchema,
 )
+
 
 class ExceptionResponseSchema(BaseModel):
     error: str
