@@ -2,6 +2,7 @@
 This module defines a controller class for fetching CPU values from a monitoring task.
 """
 from typing import List
+
 from domain.models import Cpu
 from monitor import CpuMonitorTask
 

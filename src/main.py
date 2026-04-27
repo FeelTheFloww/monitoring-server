@@ -1,7 +1,9 @@
 """Module providing main entrypoint."""
 import os
+
 import click
 import uvicorn
+
 from core.config import get_config
 
 

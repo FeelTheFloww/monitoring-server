@@ -1,10 +1,9 @@
 """This module defines an exemple of test"""
-import threading
 import pytest
 from fastapi.testclient import TestClient
+
+from monitor import CpuMonitorTask, RamMonitorTask
 from server import app
-from monitor import CpuMonitorTask
-from monitor import RamMonitorTask
 
 
 class CpuMonitorTaskFake(CpuMonitorTask):
