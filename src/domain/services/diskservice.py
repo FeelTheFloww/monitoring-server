@@ -9,8 +9,9 @@ class DiskService:
         disk = psutil.disk_usage('/')
 
         return GetDiskResponseSchema(
-            total=disk.total,
-            used=disk.used,
-            free=disk.free,
-            percent=disk.percent
+            total=round(disk.total / (1024**3), 2),
+            used=round(disk.used / (1024**3), 2),
+            free=round(disk.free / (1024**3), 2),
+            percent=disk.percent,
+            unit="GB"
         )

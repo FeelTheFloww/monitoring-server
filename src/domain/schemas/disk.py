@@ -1,7 +1,8 @@
 from pydantic import BaseModel
 
 class GetDiskResponseSchema(BaseModel):
-    total: int
-    used: int
-    free: int
+    total: float
+    used: float
+    free: float
     percent: float
+    unit: str
