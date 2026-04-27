@@ -109,3 +109,40 @@ def test_get_ram_specs(fake_client):
     assert "total" in data
     assert isinstance(data["frequency"], (int, float))
     assert isinstance(data["total"], float)
+
+
+def test_get_system_info(fake_client):
+    response = fake_client.get("/metrics/v1/system/info")
+    assert response.status_code == 200
+    data = response.json()
+    assert "nickname" in data
+    assert "hostname" in data
+    assert "ip" in data
+    assert "health" in data
+    assert isinstance(data["health"], bool)
+
+
+def test_get_nickname(fake_client):
+    response = fake_client.get("/metrics/v1/system/nickname")
+    assert response.status_code == 200
+    assert "nickname" in response.json()
+
+
+def test_get_hostname(fake_client):
+    response = fake_client.get("/metrics/v1/system/hostname")
+    assert response.status_code == 200
+    assert "hostname" in response.json()
+
+
+def test_get_ip(fake_client):
+    response = fake_client.get("/metrics/v1/system/ip")
+    assert response.status_code == 200
+    assert "ip" in response.json()
+
+
+def test_get_health(fake_client):
+    response = fake_client.get("/metrics/v1/system/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert "health" in data
+    assert isinstance(data["health"], bool)
