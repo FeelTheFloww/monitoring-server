@@ -2,6 +2,9 @@
 
 SRC_DIR = src
 
+ruff:
+	ruff check --fix $(SRC_DIR)
+
 test: ## Launch pytest
 	pytest -s $(SRC_DIR)/tests/test*
 
