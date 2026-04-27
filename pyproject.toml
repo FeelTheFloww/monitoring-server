@@ -36,10 +36,10 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 pythonpath = "."
-testpaths = ["backend"]
+testpaths = ["src/tests"]
 
 [tool.coverage.run]
-source = ["backend"]
+source = ["src"]
 omit = ["*/test_*.py"]
 
 [tool.coverage.report]

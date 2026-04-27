@@ -4,6 +4,8 @@ before_script:
   - apt-get update && apt-get install -y make
   - echo 'Running Makefile install...'
   - make install
+  - echo 'Installing dev requirements...'
+  - pip install -r requirements.dev.txt
 
 lint:
   script:
