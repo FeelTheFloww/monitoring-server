@@ -1,7 +1,7 @@
 from .cpumonitor import CpuMonitorTask
-from .rammonitor import RamMonitorTask
 from .diskmonitor import DiskMonitorTask
 from .networkmonitor import NetworkMonitorTask
+from .rammonitor import RamMonitorTask
 
 __all__ = [
     "CpuMonitorTask",

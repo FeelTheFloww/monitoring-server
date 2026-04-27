@@ -184,4 +184,3 @@ def test_get_health(fake_client):
     data = response.json()
     assert "health" in data
     assert isinstance(data["health"], bool)
-    
