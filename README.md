@@ -2,11 +2,9 @@
 
 # Coverage  
 
-[![coverage report](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/badges-implementation/coverage.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/commits/badges-implementation)
-
+![Coverage](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/badges-implementation/coverage.svg)
 # Pipeline Status
 ![Pipeline Status](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/badges-implementation/pipeline.svg)
-[![pipeline status](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/badges-implementation/pipeline.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/pipelines?ref=badges-implementation)
 
 
 ## Requirements
