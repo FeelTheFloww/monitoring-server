@@ -9,8 +9,9 @@ from domain.schemas import (
     ExceptionResponseSchema,
     GetCpuCoreResponseSchema,
     GetCpuResponseSchema,
+    GetCpuSpecsResponseSchema,
 )
-from domain.services import CpuService
+from domain.services import CpuService, SpecsService
 
 cpu_router = APIRouter()
 
@@ -52,3 +53,20 @@ async def get_core_number(request: Request) -> GetCpuCoreResponseSchema:
     """
     return GetCpuCoreResponseSchema(number=request.app.state.cpumonitortask.num_cores)
 
+
+@cpu_router.get(
+    "/specs",
+    response_model=GetCpuSpecsResponseSchema,
+    responses={"400": {"model": ExceptionResponseSchema}},
+)
+async def get_cpu_specs(request: Request) -> GetCpuSpecsResponseSchema:
+    """
+    Route to get CPU specifications.
+
+    Args:
+        request (Request): The incoming request.
+
+    Returns:
+        GetCpuSpecsResponseSchema: CPU specifications.
+    """
+    return SpecsService().get_cpu_specs()

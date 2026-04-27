@@ -88,3 +88,61 @@ def test_get_ram_giga(fake_client):
     # we can test types but not values because they will change at each test.
     assert response.status_code == 200
     assert isinstance(response.json()["number"], int)
+
+
+def test_get_cpu_specs(fake_client):
+    response = fake_client.get("/metrics/v1/cpu/specs")
+    assert response.status_code == 200
+    data = response.json()
+    assert "processor_name" in data
+    assert "cores" in data
+    assert "frequency" in data
+    assert isinstance(data["cores"], int)
+    assert isinstance(data["frequency"], float)
+
+
+def test_get_ram_specs(fake_client):
+    response = fake_client.get("/metrics/v1/ram/specs")
+    assert response.status_code == 200
+    data = response.json()
+    assert "frequency" in data
+    assert "total" in data
+    assert isinstance(data["frequency"], (int, float))
+    assert isinstance(data["total"], float)
+
+
+def test_get_system_info(fake_client):
+    response = fake_client.get("/metrics/v1/system/info")
+    assert response.status_code == 200
+    data = response.json()
+    assert "nickname" in data
+    assert "hostname" in data
+    assert "ip" in data
+    assert "health" in data
+    assert isinstance(data["health"], bool)
+
+
+def test_get_nickname(fake_client):
+    response = fake_client.get("/metrics/v1/system/nickname")
+    assert response.status_code == 200
+    assert "nickname" in response.json()
+
+
+def test_get_hostname(fake_client):
+    response = fake_client.get("/metrics/v1/system/hostname")
+    assert response.status_code == 200
+    assert "hostname" in response.json()
+
+
+def test_get_ip(fake_client):
+    response = fake_client.get("/metrics/v1/system/ip")
+    assert response.status_code == 200
+    assert "ip" in response.json()
+
+
+def test_get_health(fake_client):
+    response = fake_client.get("/metrics/v1/system/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert "health" in data
+    assert isinstance(data["health"], bool)

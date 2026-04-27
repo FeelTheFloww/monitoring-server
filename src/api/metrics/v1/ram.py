@@ -7,8 +7,9 @@ from domain.schemas import (
     ExceptionResponseSchema,
     GetRamGigaResponseSchema,
     GetRamResponseSchema,
+    GetRamSpecsResponseSchema,
 )
-from domain.services import RamService
+from domain.services import RamService, SpecsService
 
 ram_router = APIRouter()
 
@@ -47,3 +48,21 @@ async def get_giga(request: Request) -> GetRamGigaResponseSchema:
         int: number of ram gigabytes.
     """
     return GetRamGigaResponseSchema(number=request.app.state.rammonitortask.total_giga)
+
+
+@ram_router.get(
+    "/specs",
+    response_model=GetRamSpecsResponseSchema,
+    responses={"400": {"model": ExceptionResponseSchema}},
+)
+async def get_ram_specs(request: Request) -> GetRamSpecsResponseSchema:
+    """
+    Route to get RAM specifications.
+
+    Args:
+        request (Request): The incoming request.
+
+    Returns:
+        GetRamSpecsResponseSchema: RAM specifications.
+    """
+    return SpecsService().get_ram_specs()
