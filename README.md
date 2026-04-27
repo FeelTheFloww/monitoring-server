@@ -1,7 +1,12 @@
 # agent-py
 
 # Coverage  
-[![coverage report](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/main/coverage.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/main)
+
+[![coverage report](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/main/coverage.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/commits/main)
+
+# Pipeline Status
+
+[![pipeline status](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/badges/main/pipeline.svg)](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/-/pipelines?ref=main)
 
 
 ## Requirements
