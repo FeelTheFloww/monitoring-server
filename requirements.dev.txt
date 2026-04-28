@@ -6,3 +6,4 @@ coverage
 httpx
 psutil
 apache-log-parser
+python-multipart
