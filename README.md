@@ -67,33 +67,52 @@ Notes:
 - If you used `make environment`, the virtualenv is created at `.venv` and the dependencies from `requirements.dev.txt` are installed.
 - To remove the virtual environment run `make clean`.
 
-## Before launching any command you must be in your venv
-```sh
-source .venv/bin/activate
-```
-
-## Launch the project
-```sh
-make help
-make run
-#or
-make debug
-```
-
 ## Configuration
 
-Environment variable:
+Environment variables to customize the application behavior:
 
-- AGENT_ENV: local/production
-- AGENT_VERSION: app version, default 1.0.0, endpoint /version
-- AGENT_DESCRIPTION: app description
-- AGENT_DEBUG: activate debug mode (boolean)
+| Variable | Values | Default | Description |
+|----------|--------|---------|-------------|
+| `AGENT_ENV` | `local` \| `production` | `local` | Execution mode: `local` enables hot-reload, `production` disables it |
+| `AGENT_VERSION` | any string | `1.0.0` | Application version exposed at `/version` endpoint |
+| `AGENT_DESCRIPTION` | any string | — | Application description exposed at `/version` endpoint |
+| `AGENT_DEBUG` | `true` \| `false` | `false` | Enable verbose logging and debug mode |
 
-local : enable reload mode (default)
-prod : no hot reload
+**Example (production setup):**
+
+```sh
+export AGENT_ENV=production
+export AGENT_VERSION=2.0.0
+export AGENT_DESCRIPTION="Production Monitoring Server"
+export AGENT_DEBUG=false
+make run
+```
 
 ## Usage
 
-Run project with `make debug` and consult url in log for api doc at `/docs` or `/redoc`.
+1. Start the application:
 
-Application is running 2 threads, one for the API to expose metrics and one for collecting metrics.
+```sh
+make run        # production mode
+make debug      # development mode with hot-reload
+```
+
+2. Access the API documentation:
+   - Interactive Swagger UI: http://localhost:8000/docs
+   - ReDoc documentation: http://localhost:8000/redoc
+
+3. The application runs 2 concurrent threads:
+   - **API thread**: Exposes metrics endpoints (CPU, RAM, disk, network, logs)
+   - **Monitor thread**: Collects and updates system metrics every few seconds
+
+4. Available endpoints:
+   - `GET /version` – Application version and description
+   - `GET /metrics/v1/cpu/usage` – CPU usage metrics
+   - `GET /metrics/v1/ram/usage` – RAM usage metrics
+   - `POST /logs/parse` – Parse and analyze Apache/Nginx logs
+
+For more details, run:
+
+```sh
+make help
+```
