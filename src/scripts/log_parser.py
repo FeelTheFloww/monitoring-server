@@ -1,6 +1,8 @@
 from collections import Counter
 from datetime import datetime
+
 from apache_log_parser import make_parser
+
 
 def parse_log_file(text: str, period: str = "hour", filters: dict = None):
     if filters is None:
@@ -27,7 +29,7 @@ def parse_log_file(text: str, period: str = "hour", filters: dict = None):
     errors_timestamps = []
 
     for line in lines:
-        try: 
+        try:
             parsed = parser(line)
             status = int(parsed.get("status", 0))
             log_entry = {
@@ -54,14 +56,13 @@ def parse_log_file(text: str, period: str = "hour", filters: dict = None):
             if log_entry["path"]:
                 page_counter[log_entry["path"]] += 1
 
-        except Exception as e:
+        except Exception:
             pass
-        
+
     # --- Appliquer les filtres ---
     stats["UNIQUE_IPS"] = len(ip_counter)
     stats["TOP_IPS"] = ip_counter.most_common(5)
     stats["TOP_IP_RANGES"] = Counter(ip.rsplit('.', 1)[0] for ip in ip_counter).most_common(5)
-    filtered_logs = [log for log in all_logs if log["level"] == "ERROR"]
     stats["LAST_ERRORS"] = sorted(errors_timestamps, reverse=True)[:5]
 
     return stats
