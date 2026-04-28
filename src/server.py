@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from api import router
 from api.default.default import default_router
+from api.logs import logs_router
 from core.config import get_config
 from core.exceptions import CustomExceptionError as CustomException
 from domain.services import HistoricalMetricsService
@@ -30,6 +31,7 @@ def init_routers(fastapi: FastAPI) -> None:
     """Initialize API routers."""
     fastapi.include_router(default_router)
     fastapi.include_router(router)
+    fastapi.include_router(logs_router)
 
 
 def init_listeners(fastapi: FastAPI) -> None:
