@@ -2,6 +2,7 @@ from pydantic import BaseModel
 
 from .cpu import GetCpuCoreResponseSchema, GetCpuResponseSchema
 from .disk import GetDiskResponseSchema
+from .historicalmetric import GetHistoricalMetricsResponseSchema
 from .ram import GetRamGigaResponseSchema, GetRamResponseSchema
 from .specs import GetCpuSpecsResponseSchema, GetRamSpecsResponseSchema
 from .system import GetSystemResponseSchema
@@ -22,6 +23,7 @@ __all__ = [
     "GetCpuCoreResponseSchema",
     "GetCpuSpecsResponseSchema",
     "GetDiskResponseSchema",
+    "GetHistoricalMetricsResponseSchema",
     "GetRamResponseSchema",
     "GetRamGigaResponseSchema",
     "GetRamSpecsResponseSchema",
