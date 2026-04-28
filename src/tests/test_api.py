@@ -184,3 +184,51 @@ def test_get_health(fake_client):
     data = response.json()
     assert "health" in data
     assert isinstance(data["health"], bool)
+
+
+def test_get_cpu_history(fake_client):
+    # Add some test data to the historical service
+    historical_service = app.state.historical_metrics_service
+    for i in range(10):
+        historical_service.add_cpu_metric(10.0 + i)
+
+    response = fake_client.get("/metrics/v1/cpu/history")
+    assert response.status_code == 200
+    data = response.json()
+    assert "metric_type" in data
+    assert data["metric_type"] == "cpu"
+    assert "data" in data
+    assert "count" in data
+    assert data["count"] > 0
+    assert len(data["data"]) == data["count"]
+
+
+def test_get_ram_history(fake_client):
+    # Add some test data to the historical service
+    historical_service = app.state.historical_metrics_service
+    for i in range(10):
+        historical_service.add_ram_metric(50.0 + i)
+
+    response = fake_client.get("/metrics/v1/ram/history")
+    assert response.status_code == 200
+    data = response.json()
+    assert "metric_type" in data
+    assert data["metric_type"] == "ram"
+    assert "data" in data
+    assert "count" in data
+    assert data["count"] > 0
+    assert len(data["data"]) == data["count"]
+
+
+def test_get_cpu_history_with_limit(fake_client):
+    response = fake_client.get("/metrics/v1/cpu/history?limit=5")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] <= 5
+
+
+def test_get_ram_history_with_limit(fake_client):
+    response = fake_client.get("/metrics/v1/ram/history?limit=5")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] <= 5

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 
 from domain.schemas import (
     ExceptionResponseSchema,
+    GetHistoricalMetricsResponseSchema,
     GetRamGigaResponseSchema,
     GetRamResponseSchema,
     GetRamSpecsResponseSchema,
@@ -66,3 +67,29 @@ async def get_ram_specs(request: Request) -> GetRamSpecsResponseSchema:
         GetRamSpecsResponseSchema: RAM specifications.
     """
     return SpecsService().get_ram_specs()
+
+
+@ram_router.get(
+    "/history",
+    response_model=GetHistoricalMetricsResponseSchema,
+    responses={"400": {"model": ExceptionResponseSchema}},
+)
+async def get_ram_history(
+    request: Request, limit: int = 100, minutes: int = 60
+) -> GetHistoricalMetricsResponseSchema:
+    """
+    Route to get RAM usage history.
+
+    Args:
+        request (Request): The incoming request.
+        limit: Maximum number of data points to return (default: 100)
+        minutes: Historical data from last N minutes (default: 60)
+
+    Returns:
+        GetHistoricalMetricsResponseSchema: Historical RAM usage data.
+    """
+    service = request.app.state.historical_metrics_service
+    data = service.get_ram_history(limit=limit, minutes=minutes)
+    return GetHistoricalMetricsResponseSchema(
+        metric_type="ram", data=data, count=len(data)
+    )

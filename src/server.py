@@ -17,7 +17,13 @@ from api import router
 from api.default.default import default_router
 from core.config import get_config
 from core.exceptions import CustomExceptionError as CustomException
-from monitor import CpuMonitorTask, DiskMonitorTask, NetworkMonitorTask, RamMonitorTask
+from domain.services import HistoricalMetricsService
+from monitor import (
+    CpuMonitorTask,
+    DiskMonitorTask,
+    NetworkMonitorTask,
+    RamMonitorTask,
+)
 
 
 def init_routers(fastapi: FastAPI) -> None:
@@ -39,18 +45,20 @@ def init_listeners(fastapi: FastAPI) -> None:
 
 @asynccontextmanager
 async def on_start_up(fastapi: FastAPI):
-    """Start the monitoring tasks when the FastAPI application starts up."""
-    fastapi.state.cpumonitortask = CpuMonitorTask()
-    fastapi.state.rammonitortask = RamMonitorTask()
+    """
+    Start the monitoring tasks when the FastAPI application starts up.
+    """
+    fastapi.state.historical_metrics_service = HistoricalMetricsService()
+    fastapi.state.cpumonitortask = CpuMonitorTask(
+        historical_service=fastapi.state.historical_metrics_service
+    )
+    fastapi.state.rammonitortask = RamMonitorTask(
+        historical_service=fastapi.state.historical_metrics_service
+    )
     fastapi.state.diskmonitortask = DiskMonitorTask()
     fastapi.state.networkmonitortask = NetworkMonitorTask()
-
     print("Starting monitor tasks...")
-
-    cpu_thread = threading.Thread(
-        target=fastapi.state.cpumonitortask.monitor,
-        daemon=True,
-    )
+    cpu_thread = threading.Thread(target=fastapi.state.cpumonitortask.monitor, daemon=True)
     cpu_thread.start()
 
     ram_thread = threading.Thread(
@@ -58,19 +66,12 @@ async def on_start_up(fastapi: FastAPI):
         daemon=True,
     )
     ram_thread.start()
-
-    disk_thread = threading.Thread(
-        target=fastapi.state.diskmonitortask.monitor,
-        daemon=True,
-    )
+    disk_thread = threading.Thread(target=fastapi.state.diskmonitortask.monitor, daemon=True)
     disk_thread.start()
-
     network_thread = threading.Thread(
-        target=fastapi.state.networkmonitortask.monitor,
-        daemon=True,
+        target=fastapi.state.networkmonitortask.monitor, daemon=True
     )
     network_thread.start()
-
     yield
 
 
