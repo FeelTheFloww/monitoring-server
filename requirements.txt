@@ -4,3 +4,4 @@ click
 psutil
 ruff
 apache-log-parser
+python-multipart
