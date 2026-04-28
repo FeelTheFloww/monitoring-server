@@ -27,26 +27,14 @@ from monitor import (
 
 
 def init_routers(fastapi: FastAPI) -> None:
-    """
-    Initialize API routers and include them in the FastAPI fastapi.
-
-    Args:
-        fastapi (FastAPI): The FastAPI application to add routers to.
-    """
-    # Add default route (version, healthcheck)
+    """Initialize API routers."""
     fastapi.include_router(default_router)
-    # Add domain routes
     fastapi.include_router(router)
 
 
 def init_listeners(fastapi: FastAPI) -> None:
-    """
-    Initialize event listeners and exception handlers for the FastAPI fastapi.
+    """Initialize event listeners and exception handlers."""
 
-    Args:
-        fastapi (FastAPI): The FastAPI application to set up event listeners and handlers for.
-    """
-    # Exception handler
     @fastapi.exception_handler(CustomException)
     async def custom_exception_handler(_request: Request, exc: CustomException):
         return JSONResponse(
@@ -54,7 +42,7 @@ def init_listeners(fastapi: FastAPI) -> None:
             content={"error_code": exc.error_code, "message": exc.message},
         )
 
-# Start monitoring thread
+
 @asynccontextmanager
 async def on_start_up(fastapi: FastAPI):
     """
@@ -72,7 +60,11 @@ async def on_start_up(fastapi: FastAPI):
     print("Starting monitor tasks...")
     cpu_thread = threading.Thread(target=fastapi.state.cpumonitortask.monitor, daemon=True)
     cpu_thread.start()
-    ram_thread = threading.Thread(target=fastapi.state.rammonitortask.monitor, daemon=True)
+
+    ram_thread = threading.Thread(
+        target=fastapi.state.rammonitortask.monitor,
+        daemon=True,
+    )
     ram_thread.start()
     disk_thread = threading.Thread(target=fastapi.state.diskmonitortask.monitor, daemon=True)
     disk_thread.start()
@@ -82,13 +74,9 @@ async def on_start_up(fastapi: FastAPI):
     network_thread.start()
     yield
 
-def make_middleware() -> List[Middleware]:
-    """
-    Create and return a list of middleware components, including CORS middleware.
 
-    Returns:
-        List[Middleware]: List of FastAPI middleware components.
-    """
+def make_middleware() -> List[Middleware]:
+    """Create and return middleware components."""
     middleware = [
         Middleware(
             CORSMiddleware,
@@ -102,14 +90,9 @@ def make_middleware() -> List[Middleware]:
 
 
 def create_app() -> FastAPI:
-    """
-    Create and configure the FastAPI application.
-
-    Returns:
-        FastAPI: The configured FastAPI application.
-    """
+    """Create and configure the FastAPI application."""
     config = get_config()
-    # API
+
     fastapi = FastAPI(
         title=config.title,
         description=config.description,
@@ -117,11 +100,13 @@ def create_app() -> FastAPI:
         docs_url="/docs",
         redoc_url="/redoc",
         middleware=make_middleware(),
-        lifespan=on_start_up
+        lifespan=on_start_up,
     )
+
     fastapi.state.version = config.version
     init_routers(fastapi)
     init_listeners(fastapi)
+
     return fastapi
 
 

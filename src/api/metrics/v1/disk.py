@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from domain.schemas.disk import GetDiskResponseSchema
 from domain.services.diskservice import DiskService
@@ -6,6 +6,6 @@ from domain.services.diskservice import DiskService
 router = APIRouter()
 
 
-@router.get("/metrics/v1/disk/usage", response_model=GetDiskResponseSchema)
-def get_disk_usage():
-    return DiskService.get_disk_usage()
+@router.get("/usage", response_model=GetDiskResponseSchema)
+def get_disk_usage(request: Request):
+    return DiskService.get_disk_usage(request.app.state.diskmonitortask)
