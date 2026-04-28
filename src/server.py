@@ -18,7 +18,12 @@ from api.default.default import default_router
 from core.config import get_config
 from core.exceptions import CustomExceptionError as CustomException
 from domain.services import HistoricalMetricsService
-from monitor import CpuMonitorTask, RamMonitorTask
+from monitor import (
+    CpuMonitorTask,
+    DiskMonitorTask,
+    NetworkMonitorTask,
+    RamMonitorTask,
+)
 
 
 def init_routers(fastapi: FastAPI) -> None:
@@ -53,7 +58,7 @@ def init_listeners(fastapi: FastAPI) -> None:
 @asynccontextmanager
 async def on_start_up(fastapi: FastAPI):
     """
-    Start the monitoring task when the FastAPI application starts up.
+    Start the monitoring tasks when the FastAPI application starts up.
     """
     fastapi.state.historical_metrics_service = HistoricalMetricsService()
     fastapi.state.cpumonitortask = CpuMonitorTask(
@@ -62,11 +67,19 @@ async def on_start_up(fastapi: FastAPI):
     fastapi.state.rammonitortask = RamMonitorTask(
         historical_service=fastapi.state.historical_metrics_service
     )
-    print("Starting monitor task...")
+    fastapi.state.diskmonitortask = DiskMonitorTask()
+    fastapi.state.networkmonitortask = NetworkMonitorTask()
+    print("Starting monitor tasks...")
     cpu_thread = threading.Thread(target=fastapi.state.cpumonitortask.monitor, daemon=True)
     cpu_thread.start()
     ram_thread = threading.Thread(target=fastapi.state.rammonitortask.monitor, daemon=True)
     ram_thread.start()
+    disk_thread = threading.Thread(target=fastapi.state.diskmonitortask.monitor, daemon=True)
+    disk_thread.start()
+    network_thread = threading.Thread(
+        target=fastapi.state.networkmonitortask.monitor, daemon=True
+    )
+    network_thread.start()
     yield
 
 def make_middleware() -> List[Middleware]:
