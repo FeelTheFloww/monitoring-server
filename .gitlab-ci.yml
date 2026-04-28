@@ -10,8 +10,8 @@ before_script:
 lint:
   script:
     - echo 'Running linter...'
-    - ruff check .
-
+    - make ruff
+    
 test:
   script:
     - echo 'Running tests via the Makefile...'
