@@ -1,8 +1,8 @@
 """
 This module defines API routes for handling log parsing.
 """
-from pydantic import BaseModel
 from fastapi import APIRouter
+from pydantic import BaseModel
 
 from scripts.log_parser import parse_log_file
 
@@ -24,7 +24,6 @@ async def parse_logs(request: LogFileRequest):
 
     Returns:
         dict: Parsed log statistics.
-    
     Raises:
         FileNotFoundError: If the file does not exist.
     """
