@@ -1,29 +1,81 @@
-image: python:3.13
+stages:
+  - build-ci-image
+  - lint
+  - test
+  - coverage
+  - deploy
 
-before_script:
-  - apt-get update && apt-get install -y make
-  - echo 'Running Makefile install...'
-  - make install
-  - echo 'Installing dev requirements...'
-  - pip install -r requirements.dev.txt
+variables:
+  PYTHONPATH: "$CI_PROJECT_DIR/src"
+  CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
+
+default:
+  image: "$CI_PYTHON_IMAGE"
+
+build_ci_image:
+  stage: build-ci-image
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f Dockerfile.ci -t "$CI_PYTHON_IMAGE" -t "$CI_REGISTRY_IMAGE/ci:latest" .
+    - docker push "$CI_PYTHON_IMAGE"
+    - docker push "$CI_REGISTRY_IMAGE/ci:latest"
 
 lint:
+  stage: lint
+  needs:
+    - job: build_ci_image
   script:
-    - echo 'Running linter...'
     - make ruff
-    
+
 test:
+  stage: test
+  needs:
+    - job: build_ci_image
   script:
-    - echo 'Running tests via the Makefile...'
-    - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make test
 
 coverage:
+  stage: coverage
+  needs:
+    - job: build_ci_image
   script:
-    - echo 'Running coverage via the Makefile...'
-    - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
+
+deploy:
+  stage: deploy
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    # Build l'image applicative (code source + deps runtime)
+    # Pour lancer : docker run -p 8000:8000 -v /var/log:/app/src/scripts/logs $CI_REGISTRY_IMAGE
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" -f Dockerfile .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 
 
