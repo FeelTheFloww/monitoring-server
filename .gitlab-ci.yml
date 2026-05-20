@@ -4,15 +4,24 @@ stages:
   - coverage
   - deploy
 
+variables:
+  UV_SYSTEM_PYTHON: "1"
+  UV_CACHE_DIR: .uv-cache
+  PYTHONPATH: "$CI_PROJECT_DIR/src"
+
 default:
-  image: python:3.13-slim
-  variables:
-    PYTHONPATH: "$CI_PROJECT_DIR/src"
+  image: ghcr.io/astral-sh/uv:python3.13-alpine
   before_script:
-    - apt-get update && apt-get install -y make
-    - python -m pip install --upgrade pip
-    - make install
-    - python -m pip install -r requirements.dev.txt
+    - apk add --no-cache make
+    - uv venv .venv
+    - . .venv/bin/activate
+    - uv pip install -r requirements.txt -r requirements.dev.txt
+
+cache:
+  key: $CI_COMMIT_REF_SLUG
+  paths:
+    - .uv-cache/
+    - .venv/
 
 lint:
   stage: lint
@@ -43,7 +52,7 @@ deploy:
     - docker info
   script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" -f Dockerfile .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
     - docker push "$CI_REGISTRY_IMAGE:latest"
   rules:
