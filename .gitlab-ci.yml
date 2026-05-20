@@ -55,7 +55,7 @@ coverage:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
-deploy:
+publish:
   stage: deploy
   image: docker:24.0.7
   services:
@@ -69,39 +69,40 @@ deploy:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    # Build l'image applicative (code source + deps runtime)
-    # Pour lancer : docker run -p 8000:8000 -v /var/log:/app/src/scripts/logs $CI_REGISTRY_IMAGE
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" -f Dockerfile .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
     - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+      when: on_success
+    # - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
+    #   when: on_success
+    - when: never
+
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  needs:
+    - job: publish
+  before_script:
     - apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - |
-      if [ -n "$SSH_KNOWN_HOSTS" ]; then
-        printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-        chmod 644 ~/.ssh/known_hosts
-        SSH_CONNECTION_OPTS="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-      else
-        SSH_CONNECTION_OPTS='-o StrictHostKeyChecking=no'
-      fi
-    - echo "Deploying to ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PORT}"
-    - ssh -i ~/.ssh/id_ed25519 -p "$DEPLOY_PORT" $SSH_CONNECTION_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "
-        set -e
-        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'
-        mkdir -p '$DEPLOY_PATH/logs'
-        docker pull '$CI_REGISTRY_IMAGE:latest'
-        docker stop '$CONTAINER_NAME' || true
-        docker rm '$CONTAINER_NAME' || true
-        docker run -d \
-          --name '$CONTAINER_NAME' \
-          --restart unless-stopped \
-          -p '$APP_PORT:8000' \
-          -v '$DEPLOY_PATH/logs:/app/src/scripts/logs' \
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - printf '%s' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+    - printf '%s' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+  script:
+    - ssh -i ~/.ssh/id_ed25519
+        -p "$DEPLOY_PORT"
+        -o StrictHostKeyChecking=yes
+        "$DEPLOY_USER@$DEPLOY_HOST"
+        "
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker pull '$CI_REGISTRY_IMAGE:latest' &&
+        docker stop '$CONTAINER_NAME' || true ; docker rm '$CONTAINER_NAME' || true &&
+        docker run -d --name '$CONTAINER_NAME' --restart unless-stopped
+          -p '$APP_PORT:8000'
+          -v '$DEPLOY_PATH/logs:/app/src/scripts/logs'
           '$CI_REGISTRY_IMAGE:latest'
-      "
+        "
   rules:
     - if: '$CI_COMMIT_BRANCH'
       when: on_success
