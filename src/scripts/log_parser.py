@@ -1,69 +1,75 @@
 from collections import Counter
-from datetime import datetime
+import re
 
-from apache_log_parser import make_parser
+LOG_LINE_RE = re.compile(
+    r'^(?P<remote_host>\S+) \S+ \S+ \[[^\]]+\] "(?P<request>[^"]*)" (?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"$'
+)
 
 
-def parse_log_file(text: str, period: str = "hour", filters: dict = None):
-    if filters is None:
-        filters = {}
+def _get_level(status: int) -> str:
+    if 200 <= status < 400:
+        return "INFO"
+    if status == 404:
+        return "NOT_FOUND"
+    if 400 <= status < 500:
+        return "WARN"
+    return "ERROR"
 
-    lines = text.splitlines()
 
-    parser = make_parser("%h %l %u %t \"%r\" %s %b \"%{Referer}i\" \"%{User-Agent}i\"")
-    stats = {
-        "LINES": len(lines),
-        "INFO": 0,
-        "WARN": 0,
-        "ERROR": 0,
-        "UNIQUE_IPS": 0,
-        "TOP_IPS": [],
-        "TOP_IP_RANGES": [],
-        "LAST_ERRORS": [],
-        "ERROR_HISTOGRAM": {"labels": [], "counts": []},
-    }
+def parse_log_file(text: str):
+    """
+    Parse an Apache/Nginx access log and return webshop-relevant metrics:
 
-    all_logs = []  # Stocker tous les logs avec leurs métadonnées
+    - UNIQUE_IPS       : number of distinct visitor IPs
+    - TOP_IPS          : top 10 IPs by visit count [(ip, count), ...]
+    - TOP_PAGES        : top 10 most visited pages [(path, count), ...]
+    - NOT_FOUND_COUNT  : total number of 404 errors
+    - TOP_404_PAGES    : top 10 pages that triggered a 404 [(path, count), ...]
+    - INFO / WARN / ERROR: counts per HTTP status category
+    - LINES            : total number of log lines
+    """
     ip_counter = Counter()
     page_counter = Counter()
-    errors_timestamps = []
+    not_found_counter = Counter()
 
-    for line in lines:
+    stats = {"LINES": 0, "INFO": 0, "WARN": 0, "ERROR": 0}
+
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        stats["LINES"] += 1
         try:
-            parsed = parser(line)
-            status = int(parsed.get("status", 0))
-            log_entry = {
-                "message": line,
-                "ip": parsed.get("remote_host"),
-                "method": parsed.get("request_method"),
-                "path": parsed.get("request_url"),
-                "status_code": status,
-                "level": "INFO" if 200 <= status < 400 else "WARN" if 400 <= status < 500 else "ERROR",
-            }
+            match = LOG_LINE_RE.match(line)
+            if not match:
+                raise ValueError("Invalid log line")
 
-            all_logs.append(log_entry)
-            # Comptage par niveau
-            if log_entry["level"] == "INFO":
-                stats["INFO"] += 1
-            elif log_entry["level"] == "WARN":
+            parsed = match.groupdict()
+            status = int(parsed["status"])
+            ip = parsed["remote_host"]
+            request_parts = parsed["request"].split()
+            path = request_parts[1] if len(request_parts) >= 2 else ""
+            level = _get_level(status)
+
+            if level == "NOT_FOUND":
                 stats["WARN"] += 1
-            elif log_entry["level"] == "ERROR":
-                stats["ERROR"] += 1
-                errors_timestamps.append(datetime.now())
+                if path:
+                    not_found_counter[path] += 1
+            else:
+                stats[level] += 1
 
-            if log_entry["ip"]:
-                ip_counter[log_entry["ip"]] += 1
-            if log_entry["path"]:
-                page_counter[log_entry["path"]] += 1
+            if ip:
+                ip_counter[ip] += 1
+            if path:
+                page_counter[path] += 1
 
         except Exception:
             pass
 
-    # --- Appliquer les filtres ---
     stats["UNIQUE_IPS"] = len(ip_counter)
-    stats["TOP_IPS"] = ip_counter.most_common(5)
-    stats["TOP_IP_RANGES"] = Counter(ip.rsplit('.', 1)[0] for ip in ip_counter).most_common(5)
-    stats["LAST_ERRORS"] = sorted(errors_timestamps, reverse=True)[:5]
+    stats["TOP_IPS"] = ip_counter.most_common(10)
+    stats["TOP_PAGES"] = page_counter.most_common(10)
+    stats["NOT_FOUND_COUNT"] = sum(not_found_counter.values())
+    stats["TOP_404_PAGES"] = not_found_counter.most_common(10)
 
     return stats
 
