@@ -1,8 +1,9 @@
 from collections import Counter
+import re
 
-from apache_log_parser import make_parser
-
-LOG_FORMAT = "%h %l %u %t \"%r\" %s %b \"%{Referer}i\" \"%{User-Agent}i\""
+LOG_LINE_RE = re.compile(
+    r'^(?P<remote_host>\S+) \S+ \S+ \[[^\]]+\] "(?P<request>[^"]*)" (?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"$'
+)
 
 
 def _get_level(status: int) -> str:
@@ -27,8 +28,6 @@ def parse_log_file(text: str):
     - INFO / WARN / ERROR: counts per HTTP status category
     - LINES            : total number of log lines
     """
-    parser = make_parser(LOG_FORMAT)
-
     ip_counter = Counter()
     page_counter = Counter()
     not_found_counter = Counter()
@@ -40,10 +39,15 @@ def parse_log_file(text: str):
             continue
         stats["LINES"] += 1
         try:
-            parsed = parser(line)
-            status = int(parsed.get("status", 0))
-            ip = parsed.get("remote_host", "")
-            path = parsed.get("request_url", "")
+            match = LOG_LINE_RE.match(line)
+            if not match:
+                raise ValueError("Invalid log line")
+
+            parsed = match.groupdict()
+            status = int(parsed["status"])
+            ip = parsed["remote_host"]
+            request_parts = parsed["request"].split()
+            path = request_parts[1] if len(request_parts) >= 2 else ""
             level = _get_level(status)
 
             if level == "NOT_FOUND":
