@@ -1,39 +1,52 @@
 stages:
+  - build-ci-image
   - lint
   - test
   - coverage
   - deploy
 
 variables:
-  UV_CACHE_DIR: .uv-cache
   PYTHONPATH: "$CI_PROJECT_DIR/src"
+  CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
 
 default:
-  image: ghcr.io/astral-sh/uv:python3.13-alpine
-  before_script:
-    - apk add --no-cache make
-    - '[ -x .venv/bin/python ] || uv venv .venv'
-    - . .venv/bin/activate
-    - uv pip install -r requirements.txt -r requirements.dev.txt
+  image: "$CI_PYTHON_IMAGE"
 
-cache:
-  key: $CI_COMMIT_REF_SLUG
-  paths:
-    - .uv-cache/
-    - .venv/
+build_ci_image:
+  stage: build-ci-image
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f Dockerfile.ci -t "$CI_PYTHON_IMAGE" -t "$CI_REGISTRY_IMAGE/ci:latest" .
+    - docker push "$CI_PYTHON_IMAGE"
+    - docker push "$CI_REGISTRY_IMAGE/ci:latest"
 
 lint:
   stage: lint
+  needs:
+    - job: build_ci_image
   script:
     - make ruff
 
 test:
   stage: test
+  needs:
+    - job: build_ci_image
   script:
     - make test
 
 coverage:
   stage: coverage
+  needs:
+    - job: build_ci_image
   script:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
