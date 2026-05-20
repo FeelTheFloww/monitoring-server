@@ -1,29 +1,55 @@
-image: python:3.13
+stages:
+  - lint
+  - test
+  - coverage
+  - deploy
 
-before_script:
-  - apt-get update && apt-get install -y make
-  - echo 'Running Makefile install...'
-  - make install
-  - echo 'Installing dev requirements...'
-  - pip install -r requirements.dev.txt
+default:
+  image: python:3.13-slim
+  variables:
+    PYTHONPATH: "$CI_PROJECT_DIR/src"
+  before_script:
+    - apt-get update && apt-get install -y make
+    - python -m pip install --upgrade pip
+    - make install
+    - python -m pip install -r requirements.dev.txt
 
 lint:
+  stage: lint
   script:
-    - echo 'Running linter...'
     - make ruff
-    
+
 test:
+  stage: test
   script:
-    - echo 'Running tests via the Makefile...'
-    - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make test
 
 coverage:
+  stage: coverage
   script:
-    - echo 'Running coverage via the Makefile...'
-    - export PYTHONPATH="${PYTHONPATH}:${CI_PROJECT_DIR}"
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
+
+deploy:
+  stage: deploy
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker info
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 
 
