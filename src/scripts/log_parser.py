@@ -1,5 +1,5 @@
-from collections import Counter
 import re
+from collections import Counter
 
 LOG_LINE_RE = re.compile(
     r'^(?P<remote_host>\S+) \S+ \S+ \[[^\]]+\] "(?P<request>[^"]*)" (?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"$'

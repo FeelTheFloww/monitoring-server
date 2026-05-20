@@ -90,19 +90,7 @@ deploy:
     - printf '%s' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
     - printf '%s' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
   script:
-    - ssh -i ~/.ssh/id_ed25519
-        -p "$DEPLOY_PORT"
-        -o StrictHostKeyChecking=yes
-        "$DEPLOY_USER@$DEPLOY_HOST"
-        "
-        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
-        docker pull '$CI_REGISTRY_IMAGE:latest' &&
-        docker stop '$CONTAINER_NAME' || true ; docker rm '$CONTAINER_NAME' || true &&
-        docker run -d --name '$CONTAINER_NAME' --restart unless-stopped
-          -p '$APP_PORT:8000'
-          -v '$DEPLOY_PATH/logs:/app/src/scripts/logs'
-          '$CI_REGISTRY_IMAGE:latest'
-        "
+    - ssh -i ~/.ssh/id_ed25519 -p "$DEPLOY_PORT" -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' && docker pull '$CI_REGISTRY_IMAGE:latest' && (docker stop '$CONTAINER_NAME' || true) && (docker rm '$CONTAINER_NAME' || true) && docker run -d --name '$CONTAINER_NAME' --restart unless-stopped -p '$APP_PORT:8000' -v '$DEPLOY_PATH/logs:/app/src/scripts/logs' '$CI_REGISTRY_IMAGE:latest'"
   rules:
     - if: '$CI_COMMIT_BRANCH'
       when: on_success
