@@ -83,11 +83,12 @@ deploy:
       if [ -n "$SSH_KNOWN_HOSTS" ]; then
         printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
         chmod 644 ~/.ssh/known_hosts
-        SSH_HOST_OPTS='-o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts'
+        SSH_CONNECTION_OPTS="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
       else
-        SSH_HOST_OPTS='-o StrictHostKeyChecking=no'
+        SSH_CONNECTION_OPTS='-o StrictHostKeyChecking=no'
       fi
-    - ssh -i ~/.ssh/id_ed25519 -p "$DEPLOY_PORT" $SSH_HOST_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "
+    - echo "Deploying to ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PORT}"
+    - ssh -i ~/.ssh/id_ed25519 -p "$DEPLOY_PORT" $SSH_CONNECTION_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "
         set -e
         docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'
         mkdir -p '$DEPLOY_PATH/logs'
