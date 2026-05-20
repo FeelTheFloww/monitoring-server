@@ -5,7 +5,6 @@ stages:
   - deploy
 
 variables:
-  UV_SYSTEM_PYTHON: "1"
   UV_CACHE_DIR: .uv-cache
   PYTHONPATH: "$CI_PROJECT_DIR/src"
 
@@ -13,7 +12,7 @@ default:
   image: ghcr.io/astral-sh/uv:python3.13-alpine
   before_script:
     - apk add --no-cache make
-    - uv venv .venv
+    - '[ -x .venv/bin/python ] || uv venv .venv'
     - . .venv/bin/activate
     - uv pip install -r requirements.txt -r requirements.dev.txt
 
