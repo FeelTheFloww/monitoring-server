@@ -8,6 +8,7 @@ stages:
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/src"
   CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
+  CI_APP_IMAGE: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHORT_SHA"
   APP_PORT: "8000"
   CONTAINER_NAME: "monitoring_server"
 
@@ -25,8 +26,6 @@ build_ci_image:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - docker build -f Dockerfile.ci -t "$CI_PYTHON_IMAGE" -t "$CI_REGISTRY_IMAGE/ci:latest" .
@@ -55,7 +54,7 @@ coverage:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
-deploy:
+deploy_app_image:
   stage: deploy
   image: docker:24.0.7
   services:
@@ -66,32 +65,14 @@ deploy:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
+  needs:
+    - job: test
+    - job: coverage
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    # Build l'image applicative (code source + deps runtime)
-    # Pour lancer : docker run -p 8000:8000 -v /var/log:/app/src/scripts/logs $CI_REGISTRY_IMAGE
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" -f Dockerfile .
-    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - docker push "$CI_REGISTRY_IMAGE:latest"
-    - apk add --no-cache openssh-client sshpass
-    - mkdir -p ~/.ssh
-    - ssh-keyscan -p "$DEPLOY_PORT" "$DEPLOY_HOST" >> ~/.ssh/known_hosts
-    - sshpass -p "$SSH_PASSWORD" ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
-        set -e
-        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'
-        mkdir -p '$DEPLOY_PATH/logs'
-        docker pull '$CI_REGISTRY_IMAGE:latest'
-        docker stop '$CONTAINER_NAME' || true
-        docker rm '$CONTAINER_NAME' || true
-        docker run -d \
-          --name '$CONTAINER_NAME' \
-          --restart unless-stopped \
-          -p '$APP_PORT:8000' \
-          -v '$DEPLOY_PATH/logs:/app/src/scripts/logs' \
-          '$CI_REGISTRY_IMAGE:latest'
-      "
+    - docker build -f Dockerfile -t "$CI_APP_IMAGE" -t "$CI_REGISTRY_IMAGE/app:latest" .
+    - docker push "$CI_APP_IMAGE"
+    - docker push "$CI_REGISTRY_IMAGE/app:latest"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
