@@ -8,7 +8,8 @@ stages:
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/src"
   CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
-  CI_APP_IMAGE: "$CI_REGISTRY_IMAGE/app:$CI_COMMIT_SHORT_SHA"
+  DOCKERHUB_IMAGE: "$DOCKERHUB_USERNAME/monitoring_server"
+  #DOCKERHUB_IMAGE: "parzyval54/monitoring-server"
   APP_PORT: "8000"
   CONTAINER_NAME: "monitoring_server"
 
@@ -69,10 +70,10 @@ build_app_image:
     - job: test
     - job: coverage
   before_script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker login -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_TOKEN"
   script:
-    - docker build -f Dockerfile -t "$CI_APP_IMAGE" -t "$CI_REGISTRY_IMAGE/app:latest" .
-    - docker push "$CI_APP_IMAGE"
-    - docker push "$CI_REGISTRY_IMAGE/app:latest"
+    - docker build -f Dockerfile -t "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$DOCKERHUB_IMAGE:latest" .
+    - docker push "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$DOCKERHUB_IMAGE:latest"
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
