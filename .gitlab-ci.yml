@@ -3,7 +3,7 @@ stages:
   - lint
   - test
   - coverage
-  - deploy
+  - build-app-image
 
 variables:
   PYTHONPATH: "$CI_PROJECT_DIR/src"
@@ -54,8 +54,8 @@ coverage:
     - make coverage
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
 
-deploy_app_image:
-  stage: deploy
+build_app_image:
+  stage: build-app-image
   image: docker:24.0.7
   services:
     - name: docker:24.0.7-dind
