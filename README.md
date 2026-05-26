@@ -12,7 +12,7 @@
 
 ---
 
-## 🚀 Quick Start (Docker)
+## Quick Start (Docker)
 
 The recommended way to run the server is via the pre-built Docker image published on Docker Hub.
 
@@ -40,7 +40,7 @@ The API is now available at **http://localhost:8000**.
 
 ---
 
-## 🛠️ Local Development Setup
+## Local Development Setup
 
 Prerequisites: **Python 3.12+**, **git**
 
@@ -85,7 +85,7 @@ make debug      # development mode with hot-reload
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 All configuration is done via environment variables:
 
@@ -99,7 +99,7 @@ All configuration is done via environment variables:
 
 ---
 
-## 📡 API Endpoints
+## API Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -117,7 +117,7 @@ Interactive API documentation is available at:
 
 ---
 
-## 🔄 CI/CD
+## CI/CD
 
 The GitLab CI pipeline runs automatically on every push and includes the following stages:
 
