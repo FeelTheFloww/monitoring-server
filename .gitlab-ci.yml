@@ -10,7 +10,7 @@ variables:
   CI_PYTHON_IMAGE: "$CI_REGISTRY_IMAGE/ci:$CI_COMMIT_SHORT_SHA"
   DOCKERHUB_IMAGE: "$DOCKERHUB_USERNAME/monitoring_server"
   #DOCKERHUB_IMAGE: "parzyval54/monitoring-server"
-  APP_PORT: "8000"
+  APP_PORT: "8080"
   CONTAINER_NAME: "monitoring_server"
 
 default:

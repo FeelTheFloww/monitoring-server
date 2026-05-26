@@ -54,11 +54,21 @@ def get_config() -> Config:
     description = os.getenv("AGENT_DESCRIPTION", "api for python agent")
     debug = bool(os.getenv("AGENT_DEBUG", "False"))
     nickname = os.getenv("AGENT_NICKNAME", "")
+    app_port = int(os.getenv("AGENT_APP_PORT", "8000"))
     match env:
         case "local":
-            cfg = LocalConfig(version=version, description=description, nickname=nickname)
+            cfg = LocalConfig(
+                version=version,
+                description=description,
+                nickname=nickname,
+                app_port=app_port,
+            )
         case _:
             cfg = ProductionConfig(
-                version=version, description=description, debug=debug, nickname=nickname
+                version=version,
+                description=description,
+                debug=debug,
+                nickname=nickname,
+                app_port=app_port,
             )
     return cfg
