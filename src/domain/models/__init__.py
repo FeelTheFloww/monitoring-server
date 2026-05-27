@@ -5,6 +5,7 @@ from .historicalmetric import HistoricalMetric
 from .ram import Ram
 from .ramspecs import RamSpecs
 from .system import System
+from .wordpress import WordPressError, WordPressPage
 
 __all__ = [
     "Cpu",
@@ -14,4 +15,6 @@ __all__ = [
     "Ram",
     "RamSpecs",
     "System",
+    "WordPressError",
+    "WordPressPage",
 ]

@@ -4,6 +4,7 @@ from .historicalmetricsservice import HistoricalMetricsService
 from .ramservice import RamService
 from .specsservice import SpecsService
 from .systemservice import SystemService
+from .wordpresslogsservice import WordPressLogsService
 
 __all__ = [
     "CpuService",
@@ -12,4 +13,5 @@ __all__ = [
     "RamService",
     "SpecsService",
     "SystemService",
+    "WordPressLogsService",
 ]
