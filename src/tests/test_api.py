@@ -232,3 +232,34 @@ def test_get_ram_history_with_limit(fake_client):
     assert response.status_code == 200
     data = response.json()
     assert data["count"] <= 5
+
+
+def test_wordpress_stats_no_file(fake_client, monkeypatch):
+    """When the log file does not exist, the endpoint returns zero-filled stats."""
+    monkeypatch.setenv("APACHE_LOG_PATH", "/nonexistent/path/access.log")
+    response = fake_client.get("/logs/wordpress/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["UNIQUE_IPS"] == 0
+    assert data["INFO"] == 0
+    assert data["ERROR"] == 0
+    assert data["TOP_IPS"] == []
+    assert data["TOP_PAGES"] == []
+    assert data["LAST_ERRORS"] == []
+
+
+def test_wordpress_stats_with_sample_log(fake_client, monkeypatch, tmp_path):
+    """When a valid log file is provided, the endpoint returns parsed stats."""
+    import os
+    sample_log = os.path.join(
+        os.path.dirname(__file__), "..", "scripts", "logs", "wordpress.log"
+    )
+    monkeypatch.setenv("APACHE_LOG_PATH", os.path.abspath(sample_log))
+    response = fake_client.get("/logs/wordpress/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["LINES"] > 0
+    assert data["UNIQUE_IPS"] > 0
+    assert isinstance(data["TOP_IPS"], list)
+    assert isinstance(data["TOP_PAGES"], list)
+    assert isinstance(data["LAST_ERRORS"], list)
