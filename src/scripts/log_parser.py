@@ -1,8 +1,13 @@
 import re
 from collections import Counter
 
+# Format standard : IP - - [date] "METHOD /path HTTP" status size "ref" "ua"
+# Format vhosts   : host:port IP - - [date] "METHOD /path HTTP" status size "ref" "ua"
 LOG_LINE_RE = re.compile(
-    r'^(?P<remote_host>\S+) \S+ \S+ \[[^\]]+\] "(?P<request>[^"]*)" (?P<status>\d{3}) (?P<size>\S+) "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"$'
+    r'^(?:\S+:\d+\s+)?'
+    r'(?P<remote_host>\S+) \S+ \S+ \[[^\]]+\] '
+    r'"(?P<request>[^"]*)" (?P<status>\d{3}) (?P<size>\S+) '
+    r'"(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)"$'
 )
 
 

@@ -1,6 +1,7 @@
 """
 This module defines a service class for fetching System information.
 """
+import os
 import platform
 import socket
 import subprocess
@@ -31,10 +32,17 @@ class SystemService:
         Get the IP address of the machine.
 
         Returns:
-            str: The IP address.
+            str: The IP address (real interface IP, not loopback or Docker internal).
         """
         try:
-            # Get hostname and resolve to IP
+            # Connect a UDP socket to an external address to discover the
+            # outbound interface IP without actually sending any traffic.
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.connect(("8.8.8.8", 80))
+                return s.getsockname()[0]
+        except Exception:
+            pass
+        try:
             hostname = socket.gethostname()
             ip = socket.gethostbyname(hostname)
             return ip
@@ -65,9 +73,10 @@ class SystemService:
         Get the nickname of the machine.
 
         Returns:
-            str: The nickname (hostname if not set).
+            str: AGENT_NICKNAME env var if set, otherwise the hostname.
         """
-        return self.get_hostname()
+        nickname = os.getenv("AGENT_NICKNAME", "").strip()
+        return nickname if nickname else self.get_hostname()
 
     async def get_system(self) -> System:
         """
