@@ -1,7 +1,8 @@
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    AGENT_APP_PORT=8080
 
 WORKDIR /app
 
@@ -13,6 +14,6 @@ COPY src /app/src
 
 WORKDIR /app/src
 
-EXPOSE 8000
+EXPOSE 8080
 
 ENTRYPOINT ["python", "main.py"]
