@@ -2,8 +2,8 @@ from pydantic import BaseModel
 
 
 class GetNetworkResponseSchema(BaseModel):
-    bytes_sent: int
-    bytes_recv: int
+    bytes_sent: float
+    bytes_recv: float
     packets_sent: int
     packets_recv: int
     bytes_unit: str
