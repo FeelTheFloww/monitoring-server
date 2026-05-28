@@ -70,9 +70,11 @@ deploy_app_image:
     - job: coverage
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker login -u "$DOCKERHUB_USERNAME" -p "$DOCKERHUB_TOKEN"
   script:
-    - docker build -f Dockerfile -t "$CI_APP_IMAGE" -t "$CI_REGISTRY_IMAGE/app:latest" .
+    - docker build -f Dockerfile -t "$CI_APP_IMAGE" -t "$CI_REGISTRY_IMAGE/app:latest" -t "parzyval54/monitoring_server:latest" .
     - docker push "$CI_APP_IMAGE"
     - docker push "$CI_REGISTRY_IMAGE/app:latest"
+    - docker push "parzyval54/monitoring_server:latest"
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
