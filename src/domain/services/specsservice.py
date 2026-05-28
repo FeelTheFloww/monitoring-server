@@ -6,12 +6,40 @@ import psutil
 from domain.models import CpuSpecs, RamSpecs
 
 
+def _read_processor_name() -> str:
+    """
+    Return a human-readable processor model name.
+
+    Strategy:
+      1. On Linux, parse the first 'model name' line of /proc/cpuinfo.
+         `/proc/cpuinfo` is exposed inside Docker containers by default,
+         so this works whether the agent runs on the host or in a container.
+      2. Fall back to platform.processor() for non-Linux hosts (Windows/macOS).
+      3. Return an empty string if nothing usable can be found — the
+         dashboard treats that as "—".
+    """
+    try:
+        with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.lower().startswith("model name"):
+                    _, _, value = line.partition(":")
+                    return value.strip()
+    except OSError:
+        pass
+
+    try:
+        name = platform.processor() or ""
+        return name.strip()
+    except Exception:
+        return ""
+
+
 class SpecsService:
     """Service for retrieving CPU and RAM specifications."""
 
     def get_cpu_specs(self) -> CpuSpecs:
         """Get CPU specifications."""
-        processor_name = platform.processor()
+        processor_name = _read_processor_name()
         cores = psutil.cpu_count(logical=False)
         frequency = psutil.cpu_freq().current / 1000  # Convert MHz to GHz
         return CpuSpecs(processor_name=processor_name, cores=cores, frequency=frequency)
