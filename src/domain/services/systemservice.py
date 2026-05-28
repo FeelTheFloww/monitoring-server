@@ -76,4 +76,21 @@ class SystemService:
             str: AGENT_NICKNAME env var if set, otherwise the hostname.
         """
         nickname = os.getenv("AGENT_NICKNAME", "").strip()
-        return nic
+        return nickname if nickname else self.get_hostname()
+
+    async def get_system(self) -> System:
+        """
+        Get System information.
+
+        Returns:
+            System: A System object containing system information.
+        """
+        return System(
+            nickname=self.get_nickname(),
+            hostname=self.get_hostname(),
+            ip=self.get_ip(),
+            health=self.get_health()
+        )
+
+    def __str__(self):
+        return self.__class__.__name__
