@@ -121,11 +121,11 @@ def test_get_network_traffic(fake_client):
     assert "bytes_unit" in data
     assert "packets_unit" in data
 
-    assert isinstance(data["bytes_sent"], int)
-    assert isinstance(data["bytes_recv"], int)
+    assert isinstance(data["bytes_sent"], (int, float))
+    assert isinstance(data["bytes_recv"], (int, float))
     assert isinstance(data["packets_sent"], int)
     assert isinstance(data["packets_recv"], int)
-    assert data["bytes_unit"] == "bytes"
+    assert data["bytes_unit"] == "Mbit"
     assert data["packets_unit"] == "packets"
 
 def test_get_cpu_specs(fake_client):

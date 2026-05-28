@@ -73,6 +73,37 @@ class TestLogParser:
         assert page == "/notfound"
         assert count == 2
 
+    def test_parse_logs_most_viewed_page(self, sample_logs):
+        """Test that the most viewed page is returned as a dedicated field."""
+        result = parse_log_file(sample_logs)
+        assert "MOST_VIEWED_PAGE" in result
+        page, count = result["MOST_VIEWED_PAGE"]
+        assert page == "/index.html"
+        assert count == 2
+
+    def test_parse_logs_last_errors(self, sample_logs):
+        """Test that the last 5 error logs are returned."""
+        result = parse_log_file(sample_logs)
+        assert "LAST_ERRORS" in result
+        # sample_logs has 2x 404 and 1x 500 → 3 error lines
+        assert len(result["LAST_ERRORS"]) == 3
+        # Last error line is the 500
+        assert "500" in result["LAST_ERRORS"][-1]
+
+    def test_parse_logs_last_errors_capped_at_5(self):
+        """Test that LAST_ERRORS never exceeds 5 entries."""
+        many_errors = "".join(
+            f'10.0.0.{i} - - [01/Jan/2025:10:00:00 +0000] "GET /err HTTP/1.1" 500 0 "-" "-"\n'
+            for i in range(10)
+        )
+        result = parse_log_file(many_errors)
+        assert len(result["LAST_ERRORS"]) == 5
+
+    def test_parse_logs_most_viewed_page_empty(self):
+        """Test that MOST_VIEWED_PAGE is None when no logs are present."""
+        result = parse_log_file("")
+        assert result["MOST_VIEWED_PAGE"] is None
+
     def test_parse_logs_empty(self):
         """Test parsing empty logs."""
         result = parse_log_file("")
