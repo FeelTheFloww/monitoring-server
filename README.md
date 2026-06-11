@@ -1,10 +1,10 @@
 # monitoring-server
 
-## Badges
+**English** | [Français](README.fr.md)
 
-![Pipeline Status](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/main/pipeline.svg)
-![Coverage](https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server/badges/main/coverage.svg)
 ![Docker Image](https://img.shields.io/docker/v/parzyval54/monitoring_server/latest)
+
+> 🎓 Team project — DevOps course, Télécom Saint-Étienne (IMT Mines-Télécom). Mirrored from the school's GitLab.
 
 ## Overview
 
@@ -47,7 +47,7 @@ Prerequisites: **Python 3.12+**, **git**
 **1. Clone the repository:**
 
 ```sh
-git clone https://devops.telecomste.fr/fise2-projet-devops/2026/group4/monitoring_server.git
+git clone https://github.com/FeelTheFloww/monitoring-server.git
 cd monitoring_server
 ```
 
