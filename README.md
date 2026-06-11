@@ -2,6 +2,8 @@
 
 **English** | [Français](README.fr.md)
 
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![GitLab CI](https://img.shields.io/badge/GitLab_CI-FC6D26?logo=gitlab&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)
+
 ![Docker Image](https://img.shields.io/docker/v/parzyval54/monitoring_server/latest)
 
 > 🎓 Team project — DevOps course, Télécom Saint-Étienne (IMT Mines-Télécom). Mirrored from the school's GitLab.
@@ -130,3 +132,12 @@ The GitLab CI pipeline runs automatically on every push and includes the followi
 | `build-app-image` | Builds and pushes the app image to Docker Hub *(main branch only)* |
 
 The production image is automatically published to [`parzyval54/monitoring_server`](https://hub.docker.com/r/parzyval54/monitoring_server) on every merge to `main`.
+
+---
+
+## 🗺️ Possible improvements
+
+- [ ] Authentication (API keys) and HTTPS
+- [ ] Additional metrics: GPU, temperatures, per-process stats
+- [ ] Alerting webhooks (Slack/Discord) on threshold breach
+- [ ] Prometheus-compatible /metrics endpoint
